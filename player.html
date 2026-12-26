@@ -149,6 +149,41 @@
             3: {},
           };
   
+          // Keep in-game saves (SRAM). By default EmulatorJS only writes them every
+          // 5 minutes, so short sessions lose them.
+          window.EJS_onGameStart = () => {
+            const emu = window.EJS_emulator;
+            const gm = emu.gameManager;
+            let closed = false;
+            const flush = () => {
+              if (closed) return;
+              try {
+                gm.saveSaveFiles();
+              } catch (e) {
+                console.warn("Save failed:", e);
+              }
+            };
+            setTimeout(flush, 1000);
+            setInterval(flush, 3000);
+            document.addEventListener("visibilitychange", () => {
+              if (document.hidden) flush();
+            });
+            // On exit EmulatorJS restarts the game, saves again, then unmounts the save
+            // folder while that save is still being stored, which can wipe it. Save once
+            // ourselves, then skip all three.
+            const callEvent = emu.callEvent.bind(emu);
+            emu.callEvent = (name, ...args) => {
+              if (name === "exit" && !closed) {
+                flush();
+                closed = true;
+                gm.saveSaveFiles = () => {};
+                gm.functions.restart = () => {};
+                gm.FS.unmount = () => {};
+              }
+              return callEvent(name, ...args);
+            };
+          };
+
           const loader = document.createElement("script");
           loader.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
           document.body.appendChild(loader);
