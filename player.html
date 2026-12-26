@@ -83,7 +83,7 @@
           window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
           window.EJS_gameUrl =
             `${window.NAS_CONFIG.baseUrl}/ROMS/${encodeURIComponent(system.folder)}/${encodeURIComponent(romFile)}` +
-            `?key=${encodeURIComponent(window.NAS_CONFIG.key)}`;
+            `?key=${encodeURIComponent(window.NAS_CONFIG.key)}&v=${Date.now()}`;
   
           // A handful of cores need a BIOS file to boot at all (PS1, Sega
           // CD, Saturn, 3DO) — served from a "BIOS" folder on the NAS,
@@ -149,6 +149,10 @@
             3: {},
           };
   
+          // Always download the current ROM. EmulatorJS otherwise reuses its stored
+          // copy when a re-uploaded file is the same size. Saves are not affected.
+          window.EJS_disableDatabases = true;
+
           // Keep in-game saves (SRAM). By default EmulatorJS only writes them every
           // 5 minutes, so short sessions lose them.
           window.EJS_onGameStart = () => {
