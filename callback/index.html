@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Logging in...</title>
+<style>
+  body { background:#111; color:#eee; font-family:sans-serif; text-align:center; padding-top:20vh; }
+  a { color:#7289da; }
+</style>
+</head>
+<body>
+<p id="msg">Sending you back to the app...</p>
+<script>
+  const q = new URLSearchParams(location.search);
+  const msg = document.getElementById("msg");
+
+  if (q.has("code") || q.has("error")) {
+    const target = "http://127.0.0.1:48291/callback" + location.search;
+    const a = document.createElement("a");
+    a.href = target;
+    a.textContent = "Click here if nothing happens";
+    msg.after(a);
+    location.replace(target);
+  } else {
+    msg.textContent = "No login code received. Start the login from the app.";
+  }
+</script>
+</body>
+</html>
